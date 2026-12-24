@@ -1,0 +1,11 @@
+# macOSのフォルダ表示設定
+.DS_Store
+
+# 個人のエディタ設定
+.vscode/
+
+# 接続情報などを入れるローカル設定
+*.local.php
+*.local.js
+.env
+.env.*

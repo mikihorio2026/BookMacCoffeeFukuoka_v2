@@ -1,0 +1,203 @@
+/* 店舗紹介：noteの記事のような、余白を活かした読みやすいレイアウト */
+:root {
+    color: #17191a;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #fff;
+}
+
+header,
+main {
+    width: min(100% - 48px, 820px);
+    margin: 0 auto;
+}
+
+header {
+    padding: 64px 0 38px;
+}
+
+h1 {
+    font-size: clamp(27px, 4vw, 38px);
+    font-weight: 600;
+    letter-spacing: .04em;
+    margin: 0;
+}
+
+main>section:first-child {
+    padding: 36px 0;
+    border-bottom: 1px solid #e7e7e7;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    align-items: end;
+    gap: 16px;
+}
+
+main>section:first-child h2 {
+    grid-column: 1 / -1;
+    margin: 0 0 4px;
+    font-size: 18px;
+}
+
+.filter_field {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.filter_field label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #666;
+}
+
+.filter_field select {
+    appearance: none;
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 36px 10px 14px;
+    border: 1px solid #dddeda;
+    border-radius: 8px;
+    background: #fafaf8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23666b65' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;
+    color: #242824;
+    transition: border-color .2s, background-color .2s;
+}
+
+.filter_field select:hover {
+    background-color: #fff;
+    border-color: #a8aaa4;
+}
+
+label {
+    font-size: 13px;
+    color: #555;
+}
+
+select {
+    border: 1px solid #ddd;
+    background: white;
+    border-radius: 5px;
+    padding: 9px;
+    font: inherit;
+    font-size: 16px;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+}
+
+#clear_filters {
+    min-height: 46px;
+    padding: 0 4px;
+    background: transparent;
+    border: 0;
+    color: #666;
+    font-size: 15px;
+}
+
+#clear_filters:hover { color: #17191a; text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 600px) {
+    main>section:first-child { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    #clear_filters { justify-self: start; }
+}
+
+main>section:nth-child(2)>h2 {
+    margin: 56px 0 0;
+    font-size: 16px;
+}
+
+#shop_list>article {
+    padding: 48px 0 60px;
+    border-bottom: 1px solid #e7e7e7;
+}
+
+#shop_list>article[hidden] {
+    display: none;
+}
+
+article h3 {
+    margin: 0 0 12px;
+    font-size: clamp(27px, 3vw, 35px);
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+article>p:not(.shop_info):not(.shop_comment) {
+    color: #777;
+    font-size: 15px;
+    margin: 0 0 32px;
+}
+
+.shop_info {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin: 14px 0;
+    line-height: 1.6;
+    font-size: 18px;
+}
+
+.material-symbols-rounded {
+    font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    font-size: 26px;
+    flex: none;
+}
+
+.shop_comment {
+    margin: 42px 0 24px;
+    font-size: 18px;
+    line-height: 2.1;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.shop_comment:empty {
+    display: none;
+}
+
+.maps_card { display: flex; min-height: 160px; border: 1px solid #d8d8d8; border-radius: 8px; color: #222; text-decoration: none; overflow: hidden; margin: 28px 0 22px; }
+.maps_card:hover { background: #f8f8f8; }
+.maps_card_text { flex: 1; min-width: 0; padding: 20px; display: flex; flex-direction: column; justify-content: center; gap: 8px; font-size: 14px; line-height: 1.5; color: #667078; overflow-wrap: anywhere; }
+.maps_card_text strong { color: #18232c; font-size: 17px; overflow-wrap: anywhere; }
+.maps_card_image { flex: 0 0 35%; min-width: 0; position: relative; display: grid; place-items: center; background: #f1f3f0; color: #7b8b7f; }
+.maps_card_image .material-symbols-rounded { font-size: 36px; }
+.maps_card_image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 500px) { .maps_card { min-height: 130px; } .maps_card_text { padding: 14px; font-size: 12px; } .maps_card_text strong { font-size: 14px; } .maps_card_image { flex-basis: 35%; } }
+
+:focus-visible {
+    outline: 2px solid #3468a2;
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+    header {
+        padding-top: 36px;
+    }
+
+    main>section:first-child {
+        gap: 9px;
+    }
+
+    select {
+        max-width: 100%;
+    }
+
+    #shop_list>article {
+        padding: 36px 0 48px;
+    }
+
+    .shop_info {
+        font-size: 16px;
+    }
+
+}
+
