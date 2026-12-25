@@ -2,13 +2,17 @@
 本とMacとCoffee_福岡
 
 ## 制作アプリの説明（40文字程度）
-
+前回Firebaseで作成した分のphp版
+ユーザーから見えるのはカフェ一覧
+管理者は私で管理画面から情報をDBに追加していく
 
 ## 工夫した点、こだわった点
-
+絞り込みなど
+目的にあったカフェを見つけやすくした
 
 ## 次回トライしたこと（または機能）
-
+管理画面の入力補助
+AI使いたい
 
 ## 備考（感想、シェアしたいこと等なんでも）
 
@@ -26,9 +30,17 @@
 
 
 ### 2. ファイル構成
+
+アプリ本体は `app/`、接続・認証のローカル設定は `private/` に置く。公開時は `app/` の中身を `www/BookMacCoffeeFukuoka_v2/` に、さくら用の設定を `www` の外の `private/BookMacCoffeeFukuoka_v2/` に配置する。
+
+ローカルの一覧画面：`http://localhost/BookMacCoffeeFukuoka_v2/app/index.php`
+
 - index.php：利用者がカフェを探して見る画面
 - admin_input.php：管理者がカフェ情報を入力する画面
 - admin_create.php：管理者が送った情報を登録する処理
+- login.php：管理者のログインフォーム
+- login_check.php：ログイン情報の受信・確認処理（実装中）
+- logout.php：ログイン状態を解除する処理（作成予定）
 
 ### 3. DBの作成方法
 
@@ -233,9 +245,68 @@ $stmt->bindValue(':name', $shop_name, PDO::PARAM_STR);
 
 今の構成では、それぞれのPHPファイルにDB接続のコードを書く。`index.php` では、ファイル先頭の `<?php` の下に接続コードと取得処理を書き、`?>` の後にHTMLを書く。
 
-### おまけ：Google Mapsカード
+### 9. ログイン機能の実装
 
-登録したGoogle MapsのURLを、写真や店舗情報を含むカードとして表示する。
+管理者だけが店舗情報を登録できるように、ID・パスワードによるログイン機能を実装する予定。
+
+```text
+login.php（ログインフォーム）
+  ↓ POST
+login_check.php（ID・パスワードの確認）
+  ↓ 認証成功・セッションにログイン状態を記録
+admin_input.php（管理画面）
+  ↓ POST
+admin_create.php（ログイン状態を確認して登録）
+
+admin_input.php → logout.php（ログアウト） → login.php
+```
+
+1. `login.php` にログインフォームを用意する。
+2. `login_check.php` で入力されたID・パスワードを確認し、正しければセッションにログイン状態を記録する。
+3. `admin_input.php` でログイン状態を確認し、管理画面を表示する。
+4. `admin_create.php` でもログイン状態を確認してから、店舗情報を登録する。
+5. 管理画面の最下部にログアウトボタンを置き、`logout.php` でログイン状態を解除する。
+
+パスワードはそのまま保存せず、`password_hash()` と `password_verify()` を使って扱う。ローカルで動作を確認してから公開環境に反映する。
+
+<table><tr><td>
+
+#### 送信側：`login.php`
+
+**やることリスト**
+
+- [x] `<form>` の `action` に送信先の `login_check.php` を指定する。
+- [x] `method="POST"` でPOST送信を指定する。
+- [x] IDとパスワードの入力欄に `name` を付ける。
+- [x] 必須項目に `required` を付ける。
+
+> **Point**  
+> `name` は、送信された値を受信側で見分けて取り出すための名前。`name="login_id"` の値は `$_POST['login_id']` で取り出せる。
+
+</td></tr></table>
+
+<table><tr><td>
+
+#### 受信側：`login_check.php`
+
+**やることリスト**
+
+- [x] 仮のID・パスワードを送信し、`var_dump($_POST)` で値が届くことを確認する。
+- [x] 確認用の `var_dump()` と `exit()` を外す。
+- [x] `!isset()` と `=== ''` で、必須項目が送信され、空でないことを確認する。
+- [ ] `$_POST['login_id']` と `$_POST['password']` から値を取り出し、変数に入れる。
+- [ ] 管理者のIDと照合し、`password_verify()` でパスワードを確認する。
+- [ ] 正しければ `session_start()` でセッションを開始し、`$_SESSION` にログイン状態を記録する。`header()` で管理画面へ移動する。
+- [ ] 間違っていればログインを許可せず、エラーを表示して処理を止める。
+
+> **Point**  
+> フォームで送られた値は `$_POST` に入る。`var_dump()` は確認用で、パスワードが画面に出るため本番では使わない。
+
+</td></tr></table>
+
+### おまけ：Google Mapsカード
+登録したGoogle MapsのURLを、写真や店舗情報を含むカードとして表示する。<br>
+（※難しい＆間に合わなさそうでしたが、どうしても欲しい機能だったので、AIに実装してもらいました）
 
 - `index.php`：DBのURLを使って、カードの枠とリンクを作る。
 - `js/maps.js`：`ogp.php` に取得を依頼し、返ってきたタイトル・説明・画像をカードに入れる。
