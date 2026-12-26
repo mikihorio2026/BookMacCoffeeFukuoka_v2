@@ -1,8 +1,12 @@
 <?php
 // DBに接続
-$dbn = 'mysql:dbname=bookmaccoffee_db;charset=utf8mb4;port=3306;host=localhost';
-$user = 'root';
-$pwd = '';
+// サーバーごとの接続情報はGitに含めないファイルから読み込む。
+// ローカルではプロジェクト内、公開サーバーではwwwの外から設定を読む。
+$config_path = __DIR__ . '/../private/db.local.php';
+if (!is_file($config_path)) {
+    $config_path = __DIR__ . '/../../private/BookMacCoffeeFukuoka_v2/db.local.php';
+}
+require $config_path;
 
 try {
     $pdo = new PDO($dbn, $user, $pwd);
@@ -75,7 +79,7 @@ $shops = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <p>Wi-Fi：<?= $shop['has_wifi'] === null ? '未確認' : ((int)$shop['has_wifi'] === 1 ? 'あり' : 'なし') ?></p>
                         <p>電源：<?= $shop['has_power'] === null ? '未確認' : ((int)$shop['has_power'] === 1 ? 'あり' : 'なし') ?></p>
                         
-                        //DBに保存したGoogle MapsのURLを使って、カードの枠とリンクを作成
+                        <!-- DBに保存したGoogle MapsのURLを使って、カードの枠とリンクを作成 -->
                         <?php if (!empty($shop['google_maps_url']) && filter_var($shop['google_maps_url'], FILTER_VALIDATE_URL) && strtolower(parse_url($shop['google_maps_url'], PHP_URL_SCHEME) ?? '') === 'https'): ?>
                             <a class="maps_card" href="<?= htmlspecialchars($shop['google_maps_url'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer">
                                 <span class="maps_card_text">

@@ -1,0 +1,8 @@
+# 公開時は管理画面と登録処理を閉じる。アクセス制限を設定するまで解除しない。
+<FilesMatch "^(admin_input|admin_create)\.php$">
+    Require all denied
+</FilesMatch>
+# DB接続情報とSQL書き出しをHTTPから取得できないようにする。
+<FilesMatch "(^db\.(local|example)\.php$|\.sql$)">
+    Require all denied
+</FilesMatch>

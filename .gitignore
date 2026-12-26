@@ -9,3 +9,6 @@
 *.local.js
 .env
 .env.*
+
+# 認証情報・接続情報
+/private/

@@ -39,8 +39,8 @@ AI使いたい
 - admin_input.php：管理者がカフェ情報を入力する画面
 - admin_create.php：管理者が送った情報を登録する処理
 - login.php：管理者のログインフォーム
-- login_check.php：ログイン情報の受信・確認処理（実装中）
-- logout.php：ログイン状態を解除する処理（作成予定）
+- login_check.php：ログイン情報の受信・確認処理
+- logout.php：ログイン状態を解除する処理
 
 ### 3. DBの作成方法
 
@@ -247,18 +247,30 @@ $stmt->bindValue(':name', $shop_name, PDO::PARAM_STR);
 
 ### 9. ログイン機能の実装
 
-管理者だけが店舗情報を登録できるように、ID・パスワードによるログイン機能を実装する予定。
+管理者だけが店舗情報を登録できるように、ID・パスワードによるログイン機能を実装した。
 
 ```text
-login.php（ログインフォーム）
-  ↓ POST
-login_check.php（ID・パスワードの確認）
-  ↓ 認証成功・セッションにログイン状態を記録
-admin_input.php（管理画面）
-  ↓ POST
-admin_create.php（ログイン状態を確認して登録）
-
-admin_input.php → logout.php（ログアウト） → login.php
+login.php
+  ↓ 
+  ↓ POST（入力値を送信）
+  ↓ 
+login_check.php ---- auth.local.php
+  ↓ 
+  ↓ ログイン（入力値と登録値を照合）
+  ↓ 
+admin_input.php
+  ↓ 
+  ↓ POST（入力値を送信）
+  ↓ 
+admin_create.php
+  ↓ 
+  ↓ INSERT（DBに追加）
+  ↓ 
+MySQL の shops テーブル
+  ↓ 
+  ↓ SELECT（DBから取り出す）
+  ↓ 
+index.php
 ```
 
 1. `login.php` にログインフォームを用意する。
@@ -294,15 +306,116 @@ admin_input.php → logout.php（ログアウト） → login.php
 - [x] 仮のID・パスワードを送信し、`var_dump($_POST)` で値が届くことを確認する。
 - [x] 確認用の `var_dump()` と `exit()` を外す。
 - [x] `!isset()` と `=== ''` で、必須項目が送信され、空でないことを確認する。
-- [ ] `$_POST['login_id']` と `$_POST['password']` から値を取り出し、変数に入れる。
-- [ ] 管理者のIDと照合し、`password_verify()` でパスワードを確認する。
-- [ ] 正しければ `session_start()` でセッションを開始し、`$_SESSION` にログイン状態を記録する。`header()` で管理画面へ移動する。
-- [ ] 間違っていればログインを許可せず、エラーを表示して処理を止める。
+- [x] `$_POST['login_id']` と `$_POST['password']` から値を取り出し、変数に入れる。
+- [x] `===` で管理者IDを照合し、`password_verify()` でパスワードを確認する処理を書く。
+- [x] 正しければ `session_start()` でセッションを開始し、`$_SESSION` にログイン状態を記録する。`header()` で管理画面へ移動する処理を書く。
+- [x] 間違っていればログインを許可せず、エラーを表示する処理を書く。
 
 > **Point**  
 > フォームで送られた値は `$_POST` に入る。`var_dump()` は確認用で、パスワードが画面に出るため本番では使わない。
+>
+> `$login_id === $admin_id` は、入力されたIDと登録したIDが同じかを照合する。`password_verify($password, $admin_password_hash)` は、入力されたパスワードが保存済みのハッシュと一致するかを確認する。
 
 </td></tr></table>
+
+#### 9-1 入力値と登録値の照合
+
+ログインフォームの入力値を、`private/auth.local.php` に設定した管理者情報と照合する。
+
+```php
+if (
+    // 入力されたIDと登録した管理者IDが"同じ"か確認
+    $login_id === $admin_id &&
+    //入力されたパスワード $password が、登録済みのハッシュ $admin_password_hash と一致するか確認
+    password_verify($password, $admin_password_hash)
+) {
+    // セッションを開始
+    session_start();
+    // セッションの識別番号を新しくする(古いセッションを削除)
+    session_regenerate_id(true);
+    //「ログイン済み」という情報をセッションに記録する。
+    $_SESSION['logged_in'] = true;
+    // ブラウザに管理画面へ移動するよう伝える。
+    header('Location: admin_input.php');
+    // 処理を終了する
+    exit();
+} else {
+    echo 'IDまたはパスワードが違います。';
+}
+```
+
+- `$login_id === $admin_id`：入力されたIDと登録した管理者IDが同じか確認する。`===` は値と型を比較する。
+- `password_verify($password, $admin_password_hash)`：入力されたパスワード `$password` が、登録済みのハッシュ `$admin_password_hash` と一致するか確認する。一致すれば `true`、一致しなければ `false` を返す。
+- `&&`：IDとパスワードの両方が正しい場合に、`if` の中の処理を実行する。
+
+#### 9-2 ログイン状態の記録と画面の移動
+
+> **Point：セッションとは**  
+> ページを移動しても「ログイン済み」という状態を覚えておく仕組み。情報は基本的にサーバー側で管理し、ブラウザが持つセッションIDで、どのセッションかを識別する。`session_start()` はセッションの開始、または既存のセッションを再開するため、セッションを使う各PHPファイルで必要となる。
+>
+> このアプリでは、`login_check.php` でログイン状態を記録し、`admin_input.php` と `admin_create.php` で確認する。`logout.php` ではログイン状態を消す予定。
+
+- `session_start()`：セッションを開始し、ログイン状態を記録する準備をする。
+- `session_regenerate_id(true)`：ログイン成功時にセッションの識別番号を新しくし、古いセッションを削除する。
+- `$_SESSION['logged_in'] = true`：ログイン済みの状態を記録する。
+- `header('Location: admin_input.php')`：ブラウザに管理画面への移動を指示する。
+- `exit()`：移動を指示した後にPHPの処理を終了する。
+
+#### 9-3 管理画面と登録処理の保護（$_SESSION）
+
+ログイン成功後に管理画面へ移動するが、URLから直接アクセスする場合もある。そのため、両方のファイルの先頭でセッションを確認する。
+
+- `admin_input.php`：ログイン済みなら管理画面を表示し、未ログインならログイン画面へ戻す。
+- `admin_create.php`：ログイン済みなら登録処理を続け、未ログインなら登録せずログイン画面へ戻す。
+
+```php
+session_start();
+
+if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
+    header('Location: login.php');
+    exit();
+}
+```
+
+`session_start()` でセッションを読み込み、`logged_in` が存在しない、または `true` でなければ処理を止める。コードは追加済みだが、動作確認はこれから。現在のアクセス禁止設定は、安全に確認できるまで残す。
+
+#### 9-4 ローカル・GitHub・サーバーのファイル管理
+
+ローカルでは、画面や処理を `app/`、認証情報やDB接続情報を `private/` に置く。GitHubには機密情報を含む設定ファイルを上げないよう、`.gitignore` で対象ファイルを除外する。フォルダ名だけでは自動的に除外されない。
+
+サーバーでは、アプリのファイルを `www` の中に置き、認証情報やDB接続情報はブラウザから直接アクセスできない `www` の外に置く。アプリが動作するため、サーバー側にも設定ファイルは必要となる。
+
+```text
+さくらのサーバー
+├── www/                         ← ブラウザからアクセスできる場所
+│   └── アプリのフォルダ/
+│       ├── index.php
+│       ├── login.php
+│       └── admin_input.php など
+│
+└── private/                     ← wwwの外：ブラウザから直接アクセスできない場所
+    └── アプリ用フォルダ/
+        ├── auth.local.php       ← ログイン照合用の情報
+        └── db.local.php         ← データベース接続情報
+```
+
+#### 9-5 Basic認証とログイン機能
+
+- **Basic認証**：さくらのサーバーでテスト用フォルダ全体にID・パスワードの鍵をかけ、テスト中のアクセスを制限した。
+- **PHPのログイン機能**：管理者のIDとパスワードを照合し、セッションでログイン状態を管理する。管理画面と登録処理はログイン済みの場合のみ利用できる。
+- **動作確認**：ログイン、登録・一覧表示、ログアウト、未ログイン時のアクセス制限、パスワード間違いを確認した。
+
+テスト用URL：`https://leony.sakura.ne.jp/BookMacCoffeeFukuoka_v2_test/`（Basic認証が必要）
+
+#### 9-6 サーバーでの動作確認の流れ
+
+1. ローカルでログイン機能のコードを完成させる。
+2. サーバーにテスト用フォルダを作り、Basic認証でアクセスを制限する。
+3. アプリと設定ファイルを、それぞれの配置先にアップロードする。
+4. ログイン・ログアウトや管理画面へのアクセスを確認する。
+5. 確認後、公開中のアプリに反映する。
+
+> **Basic認証**はテスト用フォルダにかける仮の鍵であり、アプリ内で実装するログイン機能とは別の仕組み。PHPの処理を環境ごとにすべて書き直す必要はなく、接続情報や設定ファイルの配置先を環境に合わせる。
 
 ### おまけ：Google Mapsカード
 登録したGoogle MapsのURLを、写真や店舗情報を含むカードとして表示する。<br>

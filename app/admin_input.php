@@ -1,3 +1,14 @@
+<?php
+// セッションを開始して、ログイン状態を確認する
+session_start();
+
+if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
+    // ログインしていなければ、ログイン画面へ移動する
+    header('Location: login.php');
+    exit();
+}
+?>
+
 <!DOCTYPE html>
 <html lang="ja">
 
@@ -150,6 +161,11 @@
                 <textarea id="shop_comment" name="shop_comment"></textarea>
 
                 <button type="submit">保存する</button>
+            </form>
+        </section>
+        <section>
+            <form action="logout.php" method="POST">
+                <button type="submit">ログアウト</button>
             </form>
         </section>
     </main>

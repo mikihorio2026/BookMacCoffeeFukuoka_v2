@@ -1,4 +1,14 @@
 <?php
+// --------------------セッションを開始して、ログイン状態を確認する
+session_start();
+
+if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
+    // ログインしていなければ、ログイン画面へ移動する
+    header('Location: login.php');
+    exit();
+}
+
+
 // admin_input.php から送信されたカフェ情報を受け取り、
 // MySQL に登録する処理を次に実装する。
 
@@ -28,9 +38,12 @@ $shop_comment = $_POST['shop_comment'];
 
 //-------------------- 3. DB接続：PDOを使って bookmaccoffee_db に接続する。
 // DB接続に必要な情報
-$dbn = 'mysql:dbname=bookmaccoffee_db;charset=utf8mb4;port=3306;host=localhost';
-$user = 'root';
-$pwd = '';
+// ローカルではプロジェクト内、公開サーバーではwwwの外から設定を読む。
+$config_path = __DIR__ . '/../private/db.local.php';
+if (!is_file($config_path)) {
+    $config_path = __DIR__ . '/../../private/BookMacCoffeeFukuoka_v2/db.local.php';
+}
+require $config_path;
 
 // DB接続
 // new PDO(...) は、「データベースへの接続を作って」という指示
