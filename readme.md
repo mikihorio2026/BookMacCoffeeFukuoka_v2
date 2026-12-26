@@ -33,6 +33,22 @@ AI使いたい
 
 アプリ本体は `app/`、接続・認証のローカル設定は `private/` に置く。公開時は `app/` の中身を `www/BookMacCoffeeFukuoka_v2/` に、さくら用の設定を `www` の外の `private/BookMacCoffeeFukuoka_v2/` に配置する。
 
+#### さくらのサーバー上の配置
+
+```text
+さくらのサーバー
+├── www/                         ← ブラウザからアクセスできる場所
+│   └── アプリのフォルダ/
+│       ├── index.php
+│       ├── login.php
+│       └── admin_input.php など
+│
+└── private/                     ← wwwの外：ブラウザから直接アクセスできない場所
+    └── アプリ用フォルダ/
+        ├── auth.local.php       ← ログイン照合用の情報
+        └── db.local.php         ← データベース接続情報
+```
+
 ローカルの一覧画面：`http://localhost/BookMacCoffeeFukuoka_v2/app/index.php`
 
 - index.php：利用者がカフェを探して見る画面
@@ -353,7 +369,7 @@ if (
 > **Point：セッションとは**  
 > ページを移動しても「ログイン済み」という状態を覚えておく仕組み。情報は基本的にサーバー側で管理し、ブラウザが持つセッションIDで、どのセッションかを識別する。`session_start()` はセッションの開始、または既存のセッションを再開するため、セッションを使う各PHPファイルで必要となる。
 >
-> このアプリでは、`login_check.php` でログイン状態を記録し、`admin_input.php` と `admin_create.php` で確認する。`logout.php` ではログイン状態を消す予定。
+> このアプリでは、`login_check.php` でログイン状態を記録し、`admin_input.php` と `admin_create.php` で確認する。`logout.php` ではログイン状態を消す。
 
 - `session_start()`：セッションを開始し、ログイン状態を記録する準備をする。
 - `session_regenerate_id(true)`：ログイン成功時にセッションの識別番号を新しくし、古いセッションを削除する。
@@ -377,7 +393,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 }
 ```
 
-`session_start()` でセッションを読み込み、`logged_in` が存在しない、または `true` でなければ処理を止める。コードは追加済みだが、動作確認はこれから。現在のアクセス禁止設定は、安全に確認できるまで残す。
+`session_start()` でセッションを読み込み、`logged_in` が存在しない、または `true` でなければ処理を止める。テスト環境で、未ログイン時にログイン画面へ戻ることを確認した。
 
 #### 9-4 ローカル・GitHub・サーバーのファイル管理
 
@@ -385,19 +401,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 
 サーバーでは、アプリのファイルを `www` の中に置き、認証情報やDB接続情報はブラウザから直接アクセスできない `www` の外に置く。アプリが動作するため、サーバー側にも設定ファイルは必要となる。
 
-```text
-さくらのサーバー
-├── www/                         ← ブラウザからアクセスできる場所
-│   └── アプリのフォルダ/
-│       ├── index.php
-│       ├── login.php
-│       └── admin_input.php など
-│
-└── private/                     ← wwwの外：ブラウザから直接アクセスできない場所
-    └── アプリ用フォルダ/
-        ├── auth.local.php       ← ログイン照合用の情報
-        └── db.local.php         ← データベース接続情報
-```
+
 
 #### 9-5 Basic認証とログイン機能
 
